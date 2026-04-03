@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cozy Clicker & Idle Games</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Press Start 2P', cursive;
+      background-color: #f3f0ff;
+      background-image: url('https://images.unsplash.com/photo-1586165368502-e2fdf16a7ccf?fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center;
+      color: #333;
+    }
+
+    header {
+      padding: 1rem;
+      text-align: center;
+      background: #b5d3f5;
+      border-bottom: 3px solid #90a8d0;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 1rem;
+      background: #d8e7ff;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #333;
+      background: #fff;
+      padding: 0.5rem 1rem;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    main > section {
+      display: none;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    main > section.active {
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+      justify-content: center;
+    }
+
+    button, input[type="file"] {
+      font-family: inherit;
+      font-size: 0.8rem;
+      padding: 0.5rem;
+      border-radius: 8px;
+      border: 1px solid #999;
+      cursor: pointer;
+    }
+
+    .gem-button {
+      font-size: 2rem;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .shop {
+      margin-top: 2rem;
+    }
+
+    .shop-item {
+      background: #fff;
+      padding: 1rem;
+      margin: 0.5rem auto;
+      max-width: 300px;
+      width: 90%;
+      border: 2px dashed #aaa;
+      border-radius: 12px;
+    }
+
+    .farm-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 60px);
+      grid-template-rows: repeat(5, 60px);
+      gap: 5px;
+      justify-content: center;
+      margin: 2rem auto;
+      background-color: #a0522d;
+      padding: 10px;
+      border: 4px solid #654321;
+      width: max-content;
+    }
+
+    .plot {
+      background-color: #8b4513;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .crop {
+      cursor: grab;
+      font-size: 2rem;
+      display: inline-block;
+      margin: 0.2rem;
+    }
+
+    .playlist button {
+      display: block;
+      margin: 0.25rem auto;
+      padding: 0.4rem 0.5rem;
+      background: #f0f8ff;
+      border: 1px solid #aaa;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.7rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎮 Cozy Clicker & Idle Games</h1>
+  </header>
+
+  <nav>
+    <a onclick="showTab('home')">Home</a>
+    <a onclick="showTab('clicker')">Gem Tapper</a>
+    <a onclick="showTab('farm')">Farm Tycoon</a>
+    <a onclick="showTab('settings')">Settings</a>
+  </nav>
+
+  <main>
+    <section id="home" class="active">
+      <h2>Welcome!</h2>
+      <p>Select your game above or customize your experience in Settings.</p>
+    </section>
+
+    <section id="clicker">
+      <h2>💎 Gem Tapper</h2>
+      <p>Tap the gem to earn points!</p>
+      <button class="gem-button" onclick="tapGem()">💎</button>
+      <p>Gems: <span id="gemCount">0</span></p>
+
+      <div class="shop">
+        <h3>🛒 Gem Shop</h3>
+        <div class="shop-item">
+          <p>Auto Clicker (+1 gem every 2s)</p>
+          <p>Cost: <span id="autoClickerCost">50</span> gems</p>
+          <button onclick="buyAutoClicker()">Buy</button>
+        </div>
+        <div class="shop-item">
+          <p>Gem Multiplier (x2 gems per click)</p>
+          <p>Cost: <span id="multiplierCost">100</span> gems</p>
+          <button onclick="buyMultiplier()">Buy</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="farm">
+      <h2>🌾 Farm Tycoon</h2>
+      <p>Buy seeds from the shop, then drag them into plots to grow and sell!</p>
+
+      <div class="shop">
+        <h3>🌱 Farm Shop</h3>
+        <div class="shop-item"><p>🥕 Carrot Seed</p><p>Cost: $5</p><button onclick="buySeed('carrot')">Buy</button></div>
+        <div class="shop-item"><p>🌽 Corn Seed</p><p>Cost: $6</p><button onclick="buySeed('corn')">Buy</button></div>
+        <div class="shop-item"><p>🍅 Tomato Seed</p><p>Cost: $7</p><button onclick="buySeed('tomato')">Buy</button></div>
+        <div class="shop-item"><p>🥔 Potato Seed</p><p>Cost: $4</p><button onclick="buySeed('potato')">Buy</button></div>
+      </div>
+
+      <div id="inventory"></div>
+      <div class="farm-grid" id="farmGrid"></div>
+      <p>Crops Harvested: <span id="cropCount">0</span></p>
+      <p>Money: $<span id="money">10</span></p>
+    </section>
+
+    <section id="settings">
+      <h2>⚙️ Settings</h2>
+      <div class="upload-controls">
+        <h3>🎵 Upload Your Music</h3>
+        <input type="file" id="music-upload" accept="audio/*" multiple />
+        <div class="playlist" id="playlist"></div>
+        <div class="controls">
+          <button id="prevBtn">⏮️ Prev</button>
+          <button id="nextBtn">⏭️ Next</button>
+          <button id="clearBtn">🗑️ Clear Playlist</button>
+        </div>
+        <audio id="audio-player" controls></audio>
+      </div>
+    </section>
+  </main>
+
+  <audio id="buy-sound">
+    <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_98f58be548.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // Tabs
+    const tabs = document.querySelectorAll('main > section');
+    function showTab(id) {
+      tabs.forEach(tab => tab.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    // Gem Tapper
+    let gems = 0;
+    let autoClickers = 0;
+    let multiplier = 1;
+    let autoClickerCost = 50;
+    let multiplierCost = 100;
+    const buySound = document.getElementById("buy-sound");
+
+    function tapGem() {
+      gems += multiplier;
+      updateGemDisplay();
+    }
+
+    function updateGemDisplay() {
+      document.getElementById('gemCount').textContent = gems;
+      document.getElementById('autoClickerCost').textContent = autoClickerCost;
+      document.getElementById('multiplierCost').textContent = multiplierCost;
+    }
+
+    function buyAutoClicker() {
+      if (gems >= autoClickerCost) {
+        gems -= autoClickerCost;
+        autoClickers++;
+        autoClickerCost = Math.floor(autoClickerCost * 1.5);
+        updateGemDisplay();
+        buySound.currentTime = 0;
+        buySound.play();
+        startAutoClicker();
+      } else {
+        alert("Not enough gems!");
+      }
+    }
+
+    function startAutoClicker() {
+      if (startAutoClicker.interval) return;
+      startAutoClicker.interval = setInterval(() => {
+        gems += autoClickers;
+        updateGemDisplay();
+      }, 2000);
+    }
+
+    function buyMultiplier() {
+      if (gems >= multiplierCost) {
+        gems -= multiplierCost;
+        multiplier *= 2;
+        multiplierCost = Math.floor(multiplierCost * 2);
+        updateGemDisplay();
+        buySound.currentTime = 0;
+        buySound.play();
+        alert("Multiplier purchased! You now earn " + multiplier + " gems per click.");
+      } else {
+        alert("Not enough gems!");
+      }
+    }
+
+    // Farm Tycoon
+    let crops = 0;
+    let money = 10;
+
+    const seedData = {
+      carrot: { icon: '🥕', cost: 5, growTime: 10000, harvestIcon: '🥕', sell: 8 },
+      corn: { icon: '🌽', cost: 6, growTime: 12000, harvestIcon: '🌽', sell: 10 },
+      tomato: { icon: '🍅', cost: 7, growTime: 15000, harvestIcon: '🍅', sell: 12 },
+      potato: { icon: '🥔', cost: 4, growTime: 8000, harvestIcon: '🥔', sell: 6 },
+    };
+
+    let seeds = {
+      carrot: 0,
+      corn: 0,
+      tomato: 0,
+      potato: 0,
+    };
+
+    function buySeed(type) {
+      const seed = seedData[type];
+      if (money >= seed.cost) {
+        money -= seed.cost;
+        seeds[type]++;
+        document.getElementById('money').textContent = money;
+        updateInventory();
+      } else {
+        alert("Not enough money to buy a seed!");
+      }
+    }
+
+    function updateInventory() {
+      const inv = document.getElementById('inventory');
+      inv.innerHTML = '';
+      Object.keys(seeds).forEach(type => {
+        for (let i = 0; i < seeds[type]; i++) {
+          const seed = document.createElement('div');
+          seed.className = 'crop';
+          seed.draggable = true;
+          seed.textContent = seedData[type].icon;
+          seed.dataset.type = type;
+          seed.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', type);
+          });
+          inv.appendChild(seed);
+        }
+      });
+    }
+
+    const farmGrid = document.getElementById("farmGrid");
+    if (farmGrid) {
+      farmGrid.innerHTML = Array(25).fill(0).map(() => '<div class="plot" ondrop="drop(event)" ondragover="allowDrop(event)" onclick="harvest(event)"></div>').join('');
+    }
+
+    function allowDrop(ev) {
+      ev.preventDefault();
+    }
+
+    function drop(ev) {
+      ev.preventDefault();
+      const plot = ev.target;
+      if (plot.classList.contains('plot') && plot.innerHTML === '') {
+        const type = ev.dataTransfer.getData('text/plain');
+        if (seeds[type] > 0) {
+          seeds[type]--;
+          updateInventory();
+          plot.dataset.type = type;
+          plot.textContent = '🌱';
+          setTimeout(() => {
+            plot.textContent = seedData[type].harvestIcon;
+          }, seedData[type].growTime);
+        }
+      }
+    }
+
+    function harvest(ev) {
+      const plot = ev.target;
+      const type = plot.dataset.type;
+      if (plot.classList.contains('plot') && seedData[type] && plot.textContent === seedData[type].harvestIcon) {
+        plot.innerHTML = '';
+        plot.removeAttribute('data-type');
+        crops++;
+        money += seedData[type].sell;
+        document.getElementById('cropCount').textContent = crops;
+        document.getElementById('money').textContent = money;
+      }
+    }
+
+    // Music Player
+    const audioPlayer = document.getElementById("audio-player");
+    const musicUpload = document.getElementById("music-upload");
+    const playlistDiv = document.getElementById("playlist");
+    const nextBtn = document.getElementById("nextBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    let playlist = [];
+    let currentSongIndex = 0;
+
+    musicUpload.addEventListener("change", (e) => {
+      const files = Array.from(e.target.files);
+      files.forEach((file) => {
+        const url = URL.createObjectURL(file);
+        playlist.push({ name: file.name, url });
+      });
+      renderPlaylist();
+      if (!audioPlayer.src && playlist.length > 0) {
+        playSong(0);
+      }
+    });
+
+    function renderPlaylist() {
+      playlistDiv.innerHTML = "";
+      playlist.forEach((song, index) => {
+        const songBtn = document.createElement("button");
+        songBtn.textContent = `${index + 1}. ${song.name}`;
+        songBtn.onclick = () => playSong(index);
+        playlistDiv.appendChild(songBtn);
+      });
+    }
+
+    function playSong(index) {
+      if (index >= 0 && index < playlist.length) {
+        currentSongIndex = index;
+        audioPlayer.src = playlist[index].url;
+        audioPlayer.play();
+      }
+    }
+
+    nextBtn.onclick = () => {
+      currentSongIndex = (currentSongIndex + 1) % playlist.length;
+      playSong(currentSongIndex);
+    };
+
+    prevBtn.onclick = () => {
+      currentSongIndex = (currentSongIndex - 1 + playlist.length) % playlist.length;
+      playSong(currentSongIndex);
+    };
+
+    clearBtn.onclick = () => {
+      playlist = [];
+      currentSongIndex = 0;
+      audioPlayer.pause();
+      audioPlayer.src = "";
+      playlistDiv.innerHTML = "";
+    };
+  </script>
+</body>
+</html>
